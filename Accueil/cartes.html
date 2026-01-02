@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Cartes - BankPro</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --color-orange-cuivre: #d95b00;
+            --color-noir-profond: #121212;
+            --color-gris-fonce: #202020;
+            --color-blanc-pur: #ffffff;
+            --color-gris-moyen: #999;
+            --color-rouge-alerte: #dc3545;
+            --color-vert-succes: #28a745;
+        }
+        body { 
+            font-family: 'Segoe UI', sans-serif; 
+            background-color: var(--color-noir-profond); 
+            color: var(--color-blanc-pur); 
+            margin: 0; 
+            padding: 0; 
+        }
+        .navbar { 
+            background-color: var(--color-gris-fonce); 
+            padding: 15px 30px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            border-bottom: 2px solid var(--color-orange-cuivre); 
+        }
+        .logo { color: var(--color-orange-cuivre); font-size: 1.8em; margin: 0; }
+        .page-content { max-width: 800px; margin: 50px auto; padding: 30px; }
+        h2 { 
+            color: var(--color-orange-cuivre); 
+            border-bottom: 2px solid var(--color-gris-fonce); 
+            padding-bottom: 10px; 
+            margin-bottom: 30px; 
+        }
+        .form-container { 
+            background-color: var(--color-gris-fonce); 
+            padding: 30px; 
+            border-radius: 10px; 
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+            margin-bottom: 30px;
+        }
+        .form-container h3 {
+            color: var(--color-blanc-pur);
+            border-bottom: 1px solid #333;
+            padding-bottom: 8px;
+            margin-top: 0;
+            font-weight: 500;
+        }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; color: var(--color-gris-moyen); font-weight: bold; }
+        input[type="text"], input[type="number"], select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #333;
+            border-radius: 5px;
+            background-color: #2b2b2b;
+            color: var(--color-blanc-pur);
+            box-sizing: border-box;
+            font-size: 1em;
+        }
+        .submit-btn {
+            background-color: var(--color-orange-cuivre);
+            color: var(--color-blanc-pur);
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+        }
+        .submit-btn:hover { background-color: #cc5400; }
+        .action-button {
+            color: var(--color-blanc-pur);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: opacity 0.3s;
+            font-weight: bold;
+            margin: 5px;
+        }
+        .action-button:hover { opacity: 0.8; }
+        .btn-lock { background: var(--color-rouge-alerte); }
+        .btn-limit { background: #3498db; }
+        .btn-replace { background: var(--color-orange-cuivre); }
+        .nav-link { color: var(--color-gris-moyen); text-decoration: none; padding: 0 10px; transition: color 0.3s; }
+        .nav-link:hover { color: var(--color-orange-cuivre); }
+        #user-cards-list { list-style: none; padding: 0; margin: 0; }
+        .card-item { background: #1a1a1a; padding: 15px; border-radius: 5px; margin: 10px 0; border-left: 3px solid var(--color-orange-cuivre); }
+    </style>
+</head>
+<body>
+    <header class="navbar">
+        <a href="dashboard.html" class="nav-link"><h1 class="logo">BankPro</h1></a>
+        <div style="flex:1;text-align:right;">
+            <a href="dashboard.html" class="nav-link">Dashboard</a>
+            <a href="transaction.html" class="nav-link">Transactions</a>
+            <a href="virement.html" class="nav-link">Virement</a>
+        </div>
+    </header>
+
+    <div class="page-content">
+        <h2><i class="fas fa-credit-card"></i> Gestion des Cartes</h2>
+        
+        <!-- MY CARDS -->
+        <div class="form-container">
+            <h3>Mes Cartes</h3>
+            <div id="user-cards-list"></div>
+        </div>
+
+        <!-- ADD NEW CARD -->
+        <div class="form-container">
+            <h3>Ajouter une Nouvelle Carte</h3>
+            <form id="card-form">
+                <div class="form-group">
+                    <label for="card-type">Type de Carte</label>
+                    <select id="card-type" required>
+                        <option value="VISA">VISA</option>
+                        <option value="MASTERCARD">MasterCard</option>
+                        <option value="AMEX">American Express</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="card-holder">Titulaire</label>
+                    <input type="text" id="card-holder" placeholder="Nom du titulaire" required>
+                </div>
+
+                <div style="display:flex;gap:10px;">
+                    <div class="form-group" style="flex:1;">
+                        <label for="card-month">Mois Expiration</label>
+                        <input type="number" id="card-month" min="1" max="12" placeholder="MM" required>
+                    </div>
+                    <div class="form-group" style="flex:1;">
+                        <label for="card-year">Année Expiration</label>
+                        <input type="number" id="card-year" min="24" placeholder="YY" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="card-last-digits">Derniers 4 chiffres</label>
+                    <input type="number" id="card-last-digits" min="0" max="9999" placeholder="5678" required>
+                </div>
+
+                <button type="submit" class="submit-btn">Ajouter la Carte</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="user-dashboard.js"></script>
+    <script src="auth-check.js"></script>
+</body>
+</html>

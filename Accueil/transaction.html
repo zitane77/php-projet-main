@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transactions - BankPro</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --color-orange-cuivre: #d95b00;
+            --color-noir-profond: #121212;
+            --color-gris-fonce: #202020;
+            --color-blanc-pur: #ffffff;
+            --color-gris-moyen: #999;
+        }
+        body { font-family: 'Segoe UI', sans-serif; background-color: var(--color-noir-profond); color: var(--color-blanc-pur); margin: 0; padding: 0; }
+        .navbar { background-color: var(--color-gris-fonce); padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--color-orange-cuivre); }
+        .logo { color: var(--color-orange-cuivre); font-size: 1.8em; margin: 0; }
+        .page-content { max-width: 900px; margin: 50px auto; padding: 30px; }
+        h2 { color: var(--color-orange-cuivre); border-bottom: 2px solid var(--color-gris-fonce); padding-bottom: 10px; margin-bottom: 30px; }
+        .container { background-color: var(--color-gris-fonce); padding: 30px; border-radius: 10px; }
+        .transaction-table { width: 100%; border-collapse: collapse; }
+        .transaction-table th { background-color: #1a1a1a; padding: 15px; text-align: left; border-bottom: 2px solid var(--color-orange-cuivre); }
+        .transaction-table td { padding: 15px; border-bottom: 1px solid #333; }
+        .transaction-table tr:hover { background-color: #2b2b2b; }
+        .debit { color: #dc3545; }
+        .credit { color: #28a745; }
+        .status-pending { color: #ffc107; }
+        .status-approved { color: #28a745; }
+        .status-rejected { color: #dc3545; }
+        .nav-link { color: var(--color-gris-moyen); text-decoration: none; padding: 0 10px; }
+        .nav-link:hover { color: var(--color-orange-cuivre); }
+        .empty-state { text-align: center; color: var(--color-gris-moyen); padding: 40px; }
+    </style>
+</head>
+<body>
+    <header class="navbar">
+        <a href="dashboard.html" class="nav-link"><h1 class="logo">BankPro</h1></a>
+        <div style="flex:1;text-align:right;">
+            <a href="dashboard.html" class="nav-link">Dashboard</a>
+            <a href="virement.html" class="nav-link">Virement</a>
+            <a href="cartes.html" class="nav-link">Cartes</a>
+        </div>
+    </header>
+
+    <div class="page-content">
+        <h2><i class="fas fa-history"></i> Historique des Transactions</h2>
+        
+        <div class="container">
+            <table class="transaction-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Description</th>
+                        <th>Montant</th>
+                        <th>Statut</th>
+                    </tr>
+                </thead>
+                <tbody id="transactions-body">
+                    <!-- Populated by JavaScript -->
+                </tbody>
+            </table>
+            <div id="empty-message" class="empty-state" style="display:none;">
+                <p><i class="fas fa-inbox"></i></p>
+                <p>Aucune transaction pour le moment</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="user-dashboard.js"></script>
+    <script src="auth-check.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (userDashboard) {
+                const tbody = document.getElementById('transactions-body');
+                const emptyMsg = document.getElementById('empty-message');
+                const transactions = userDashboard.userTransactions || [];
+                
+                if (transactions.length === 0) {
+                    tbody.style.display = 'none';
+                    emptyMsg.style.display = 'block';
+                    return;
+                }
+                
+                transactions.forEach(trans => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${new Date(trans.date).toLocaleDateString('fr-FR')}</td>
+                        <td>${trans.label}</td>
+                        <td class="${trans.type === 'debit' ? 'debit' : 'credit'}">
+                            ${trans.type === 'debit' ? '-' : '+'} ${userDashboard.formatCurrency(trans.amount)} MAD
+                        </td>
+                        <td class="status-${trans.status}">
+                            ${trans.status === 'pending_validation' ? '⏳ En attente' : 
+                              trans.status === 'approved' ? '✓ Approuvé' : 
+                              '✗ Rejeté'}
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            }
+        });
+    </script>
+</body>
+</html>

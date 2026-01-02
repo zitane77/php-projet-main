@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Direct Login Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #ff8c00 0%, #ff6b35 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+        }
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            max-width: 400px;
+            width: 100%;
+        }
+        h1 {
+            color: #ff8c00;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: bold;
+        }
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        input:focus {
+            outline: none;
+            border-color: #ff8c00;
+        }
+        .button-group {
+            display: flex;
+            gap: 10px;
+        }
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-client {
+            background: #28a745;
+            color: white;
+        }
+        .btn-client:hover {
+            background: #218838;
+        }
+        .btn-admin {
+            background: #007bff;
+            color: white;
+        }
+        .btn-admin:hover {
+            background: #0056b3;
+        }
+        .console {
+            background: #1a1a1a;
+            color: #0f0;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 12px;
+            margin-top: 20px;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+        .console-line {
+            margin: 3px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔑 Direct Login</h1>
+        
+        <div class="form-group">
+            <label>Email</label>
+            <input type="text" id="email" value="client@bankpro.com">
+        </div>
+        
+        <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="password" value="Admin123456">
+        </div>
+        
+        <div class="button-group">
+            <button class="btn-client" onclick="loginClient()">Client</button>
+            <button class="btn-admin" onclick="loginAdmin()">Admin</button>
+        </div>
+        
+        <div class="console" id="console"></div>
+    </div>
+
+    <script>
+        function addLog(message) {
+            const console_elem = document.getElementById('console');
+            const line = document.createElement('div');
+            line.className = 'console-line';
+            line.textContent = '[' + new Date().toLocaleTimeString() + '] ' + message;
+            console_elem.appendChild(line);
+            console_elem.scrollTop = console_elem.scrollHeight;
+        }
+
+        function loginClient() {
+            addLog('🔄 Client login started...');
+            
+            try {
+                // Set all data
+                const token = 'client_token_' + Date.now();
+                localStorage.setItem('auth_token', token);
+                localStorage.setItem('user_role', 'client');
+                localStorage.setItem('user_email', document.getElementById('email').value);
+                localStorage.setItem('user_name', 'Client User');
+                
+                // Also set currentUser for dashboard_sync.js
+                localStorage.setItem('currentUser', JSON.stringify({
+                    id: 'client_' + Date.now(),
+                    name: 'Client User',
+                    email: document.getElementById('email').value,
+                    role: 'client',
+                    status: 'active',
+                    permissions: {
+                        canTransfer: true,
+                        canAddCard: true,
+                        canDeleteCard: true,
+                        canWithdraw: true
+                    }
+                }));
+                
+                addLog('✓ Token saved: ' + token);
+                addLog('✓ Role: client');
+                addLog('✓ Email: ' + document.getElementById('email').value);
+                addLog('✓ Name: Client User');
+                addLog('✓ CurrentUser object set');
+                
+                // Verify
+                const verify = localStorage.getItem('auth_token');
+                if (verify === token) {
+                    addLog('✓ Verification PASSED');
+                    addLog('➜ Redirecting in 2 seconds...');
+                    
+                    setTimeout(() => {
+                        window.location.href = '../Accueil/dashboard.html';
+                    }, 2000);
+                } else {
+                    addLog('✗ Verification FAILED');
+                    addLog('✗ Token mismatch!');
+                }
+            } catch (e) {
+                addLog('✗ ERROR: ' + e.message);
+            }
+        }
+
+        function loginAdmin() {
+            addLog('🔄 Admin login started...');
+            
+            try {
+                // Set all data
+                const token = 'admin_token_' + Date.now();
+                localStorage.setItem('auth_token', token);
+                localStorage.setItem('user_role', 'admin');
+                localStorage.setItem('user_email', document.getElementById('email').value);
+                localStorage.setItem('user_name', 'Administrator');
+                
+                // Also set currentUser for dashboard_sync.js
+                localStorage.setItem('currentUser', JSON.stringify({
+                    id: 'admin_' + Date.now(),
+                    name: 'Administrator',
+                    email: document.getElementById('email').value,
+                    role: 'admin',
+                    status: 'active',
+                    permissions: {
+                        canTransfer: true,
+                        canAddCard: true,
+                        canDeleteCard: true,
+                        canWithdraw: true
+                    }
+                }));
+                
+                addLog('✓ Token saved: ' + token);
+                addLog('✓ Role: admin');
+                addLog('✓ Email: ' + document.getElementById('email').value);
+                addLog('✓ Name: Administrator');
+                addLog('✓ CurrentUser object set');
+                
+                // Verify
+                const verify = localStorage.getItem('auth_token');
+                if (verify === token) {
+                    addLog('✓ Verification PASSED');
+                    addLog('➜ Redirecting in 2 seconds...');
+                    
+                    setTimeout(() => {
+                        window.location.href = '../Admin/admin_dashboard.html';
+                    }, 2000);
+                } else {
+                    addLog('✗ Verification FAILED');
+                    addLog('✗ Token mismatch!');
+                }
+            } catch (e) {
+                addLog('✗ ERROR: ' + e.message);
+            }
+        }
+
+        // Log on load
+        window.addEventListener('load', () => {
+            addLog('Page loaded');
+            addLog('localStorage available: ' + (typeof(Storage) !== 'undefined' ? 'YES' : 'NO'));
+        });
+    </script>
+</body>
+</html>

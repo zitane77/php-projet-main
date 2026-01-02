@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Debug</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #121212;
+            color: white;
+            padding: 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: #202020;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        h1 { color: #d95b00; }
+        .info { 
+            background: #2d2d2d;
+            padding: 15px;
+            margin: 10px 0;
+            border-left: 3px solid #d95b00;
+            border-radius: 4px;
+        }
+        button {
+            background: #d95b00;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover { background: #ff8c00; }
+        .success { color: #28a745; }
+        .error { color: #dc3545; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Login Debug Console</h1>
+        
+        <h2>1. Test localStorage</h2>
+        <button onclick="testLocalStorage()">Test localStorage</button>
+        <div id="localStorage-result" class="info"></div>
+        
+        <h2>2. Simulate Client Login</h2>
+        <button onclick="simulateClientLogin()">Simulate Client Login</button>
+        <div id="client-login-result" class="info"></div>
+        
+        <h2>3. Check localStorage Data</h2>
+        <button onclick="checkStoredData()">Check Stored Data</button>
+        <div id="stored-data" class="info"></div>
+        
+        <h2>4. Redirect to Dashboard</h2>
+        <button onclick="redirectToDashboard()">Go to Dashboard</button>
+        
+        <h2>5. Clear localStorage</h2>
+        <button onclick="clearAllData()">Clear All Data</button>
+        <div id="clear-result" class="info"></div>
+    </div>
+
+    <script>
+        function testLocalStorage() {
+            try {
+                localStorage.setItem('test_key', 'test_value');
+                const value = localStorage.getItem('test_key');
+                const result = document.getElementById('localStorage-result');
+                
+                if (value === 'test_value') {
+                    result.innerHTML = '<span class="success">✅ localStorage is working correctly!</span>';
+                    localStorage.removeItem('test_key');
+                } else {
+                    result.innerHTML = '<span class="error">❌ localStorage test failed</span>';
+                }
+            } catch (e) {
+                document.getElementById('localStorage-result').innerHTML = 
+                    '<span class="error">❌ Error: ' + e.message + '</span>';
+            }
+        }
+
+        function simulateClientLogin() {
+            const result = document.getElementById('client-login-result');
+            try {
+                const email = 'client@bankpro.com';
+                localStorage.setItem('auth_token', 'client_token_' + Date.now());
+                localStorage.setItem('user_role', 'client');
+                localStorage.setItem('user_email', email);
+                localStorage.setItem('user_name', 'Client User');
+                
+                result.innerHTML = `
+                    <span class="success">✅ Client login simulated!</span><br>
+                    Stored data:<br>
+                    - auth_token: ${localStorage.getItem('auth_token')}<br>
+                    - user_role: ${localStorage.getItem('user_role')}<br>
+                    - user_email: ${localStorage.getItem('user_email')}<br>
+                    - user_name: ${localStorage.getItem('user_name')}
+                `;
+            } catch (e) {
+                result.innerHTML = '<span class="error">❌ Error: ' + e.message + '</span>';
+            }
+        }
+
+        function checkStoredData() {
+            const result = document.getElementById('stored-data');
+            const authToken = localStorage.getItem('auth_token');
+            const userName = localStorage.getItem('user_name');
+            
+            if (authToken) {
+                result.innerHTML = `
+                    <span class="success">✅ Auth data found!</span><br>
+                    - Token: ${authToken}<br>
+                    - User: ${userName}<br>
+                    Ready to redirect to dashboard
+                `;
+            } else {
+                result.innerHTML = '<span class="error">❌ No auth data in localStorage</span>';
+            }
+        }
+
+        function redirectToDashboard() {
+            if (localStorage.getItem('auth_token')) {
+                window.location.href = '../Accueil/dashboard.html';
+            } else {
+                alert('❌ No auth token found. Simulate login first!');
+            }
+        }
+
+        function clearAllData() {
+            localStorage.removeItem('auth_token');
+            localStorage.removeItem('user_role');
+            localStorage.removeItem('user_email');
+            localStorage.removeItem('user_name');
+            
+            document.getElementById('clear-result').innerHTML = 
+                '<span class="success">✅ All data cleared!</span>';
+        }
+
+        // Auto-check on load
+        window.addEventListener('load', function() {
+            console.log('Debug page loaded');
+            checkStoredData();
+        });
+    </script>
+</body>
+</html>

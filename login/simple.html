@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Login - Test</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #121212 0%, #1a1a1a 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+        }
+        .login-container {
+            background: #202020;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            width: 100%;
+            max-width: 400px;
+            border: 2px solid #d95b00;
+        }
+        h1 {
+            color: #d95b00;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #999;
+            font-weight: bold;
+        }
+        input {
+            width: 100%;
+            padding: 12px;
+            background: #1a1a1a;
+            border: 1px solid #333;
+            color: white;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        input:focus {
+            outline: none;
+            border-color: #d95b00;
+            box-shadow: 0 0 10px rgba(217, 91, 0, 0.3);
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #d95b00, #ff8c00);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+        button:hover {
+            background: linear-gradient(135deg, #ff8c00, #ffa500);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(217, 91, 0, 0.4);
+        }
+        .message {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            display: none;
+            text-align: center;
+        }
+        .message.success {
+            background: #28a745;
+            display: block;
+        }
+        .message.error {
+            background: #dc3545;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <h1>🏦 BankPro Login</h1>
+        
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="text" id="email" placeholder="client@bankpro.com" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" placeholder="••••••••" required>
+            </div>
+            
+            <button type="submit">Login</button>
+        </form>
+        
+        <div class="message" id="message"></div>
+        
+        <div style="text-align: center; margin-top: 30px; font-size: 12px; color: #666;">
+            <p>TEST ACCOUNT:</p>
+            <p>Email: client@bankpro.com</p>
+            <p>Password: Admin123456</p>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('loginForm');
+        const messageDiv = document.getElementById('message');
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value.trim();
+
+            if (!email || !password) {
+                showMessage('Please fill all fields', 'error');
+                return;
+            }
+
+            try {
+                // Log what we're doing
+                console.log('Step 1: Saving to localStorage...');
+                
+                // Save to localStorage
+                const token = 'client_token_' + Date.now();
+                localStorage.setItem('auth_token', token);
+                localStorage.setItem('user_role', 'client');
+                localStorage.setItem('user_email', email);
+                localStorage.setItem('user_name', 'Client User');
+                
+                console.log('Step 2: Verify saved...');
+                console.log('  Token:', localStorage.getItem('auth_token'));
+                console.log('  Email:', localStorage.getItem('user_email'));
+                console.log('  Name:', localStorage.getItem('user_name'));
+                
+                showMessage('✅ Login successful! Redirecting...', 'success');
+                
+                // Wait a bit then redirect
+                setTimeout(function() {
+                    console.log('Step 3: Redirecting to dashboard...');
+                    window.location.href = '../Accueil/dashboard.html';
+                }, 1500);
+
+            } catch (error) {
+                console.error('Error:', error);
+                showMessage('Error: ' + error.message, 'error');
+            }
+        });
+
+        function showMessage(text, type) {
+            messageDiv.textContent = text;
+            messageDiv.className = 'message ' + type;
+        }
+
+        // Check if already logged in
+        window.addEventListener('load', function() {
+            const token = localStorage.getItem('auth_token');
+            if (token) {
+                console.log('Already logged in with token:', token);
+                showMessage('You are already logged in. Redirecting...', 'success');
+                setTimeout(function() {
+                    window.location.href = '../Accueil/dashboard.html';
+                }, 1000);
+            }
+        });
+    </script>
+</body>
+</html>

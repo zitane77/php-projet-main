@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Virement - BankPro</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --color-orange-cuivre: #d95b00;
+            --color-noir-profond: #121212;
+            --color-gris-fonce: #202020;
+            --color-blanc-pur: #ffffff;
+            --color-gris-moyen: #999;
+        }
+        body { font-family: 'Segoe UI', sans-serif; background-color: var(--color-noir-profond); color: var(--color-blanc-pur); margin: 0; padding: 0; }
+        .navbar { background-color: var(--color-gris-fonce); padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--color-orange-cuivre); }
+        .logo { color: var(--color-orange-cuivre); font-size: 1.8em; margin: 0; }
+        .page-content { max-width: 800px; margin: 50px auto; padding: 30px; }
+        h2 { color: var(--color-orange-cuivre); border-bottom: 2px solid var(--color-gris-fonce); padding-bottom: 10px; margin-bottom: 30px; }
+        .form-container { background-color: var(--color-gris-fonce); padding: 30px; border-radius: 10px; }
+        .form-container h3 { color: var(--color-blanc-pur); border-bottom: 1px solid #333; padding-bottom: 8px; margin-top: 0; font-weight: 500; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; color: var(--color-gris-moyen); font-weight: bold; }
+        input[type="text"], input[type="number"], select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #333;
+            border-radius: 5px;
+            background-color: #2b2b2b;
+            color: var(--color-blanc-pur);
+            box-sizing: border-box;
+            font-size: 1em;
+        }
+        .submit-btn {
+            background-color: var(--color-orange-cuivre);
+            color: var(--color-blanc-pur);
+            padding: 15px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: bold;
+            transition: background-color 0.3s;
+            width: 100%;
+        }
+        .submit-btn:hover { background-color: #cc5400; }
+        .nav-link { color: var(--color-gris-moyen); text-decoration: none; padding: 0 10px; }
+        .nav-link:hover { color: var(--color-orange-cuivre); }
+        .balance-info { background: #1a1a1a; padding: 15px; border-radius: 5px; margin-bottom: 20px; border-left: 3px solid var(--color-orange-cuivre); }
+        .success-msg { color: #28a745; font-weight: bold; }
+        .error-msg { color: #dc3545; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <header class="navbar">
+        <a href="dashboard.html" class="nav-link"><h1 class="logo">BankPro</h1></a>
+        <div style="flex:1;text-align:right;">
+            <a href="dashboard.html" class="nav-link">Dashboard</a>
+            <a href="transaction.html" class="nav-link">Transactions</a>
+            <a href="cartes.html" class="nav-link">Cartes</a>
+        </div>
+    </header>
+
+    <div class="page-content">
+        <h2><i class="fas fa-exchange-alt"></i> Nouveau Virement</h2>
+        
+        <div class="form-container">
+            <h3>Détails du Virement</h3>
+            
+            <div id="balance-display"></div>
+            
+            <form id="virement-form">
+                <div class="form-group">
+                    <label for="compte-source">Compte Source (Débit)</label>
+                    <select id="compte-source" required>
+                        <option value="">-- Sélectionner un compte --</option>
+                        <option value="current">Compte Courant Principal</option>
+                        <option value="saving">Compte Réserve</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="destinataire">IBAN / Email Destinataire</label>
+                    <input type="text" id="destinataire" placeholder="Ex: FR1420041010050500013M02606 ou email@example.com" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="montant">Montant (MAD)</label>
+                    <input type="number" id="montant" placeholder="0.00" min="0.01" step="0.01" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="reference">Motif / Référence (optionnel)</label>
+                    <input type="text" id="reference" placeholder="Ex: Loyer, Cadeau, Remboursement...">
+                </div>
+
+                <button type="submit" class="submit-btn">Confirmer le Virement</button>
+            </form>
+        </div>
+
+        <div id="message-display" style="margin-top:20px;"></div>
+    </div>
+
+    <script src="user-dashboard.js"></script>
+    <script src="auth-check.js"></script>
+    <script>
+        // Display account balances
+        document.addEventListener('DOMContentLoaded', () => {
+            if (userDashboard) {
+                const current = userDashboard.userAccounts.current;
+                const saving = userDashboard.userAccounts.saving;
+                
+                document.getElementById('balance-display').innerHTML = `
+                    <div class="balance-info">
+                        <strong>Soldes disponibles:</strong><br>
+                        • ${current.name}: <strong>${userDashboard.formatCurrency(current.balance)} MAD</strong><br>
+                        • ${saving.name}: <strong>${userDashboard.formatCurrency(saving.balance)} MAD</strong>
+                    </div>
+                `;
+            }
+        });
+
+        // Handle form submission
+        document.getElementById('virement-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const source = document.getElementById('compte-source').value;
+            const iban = document.getElementById('destinataire').value;
+            const amount = parseFloat(document.getElementById('montant').value);
+            const reference = document.getElementById('reference').value;
+            
+            if (!source || !iban || !amount) {
+                document.getElementById('message-display').innerHTML = '<p class="error-msg">❌ Please fill all required fields</p>';
+                return;
+            }
+            
+            const success = userDashboard.processVirement(source, iban, amount, reference);
+            
+            if (success) {
+                document.getElementById('message-display').innerHTML = '<p class="success-msg">✓ Virement submitted successfully! Awaiting admin approval.</p>';
+                document.getElementById('virement-form').reset();
+                setTimeout(() => {
+                    document.getElementById('message-display').innerHTML = '';
+                }, 5000);
+            }
+        });
+    </script>
+</body>
+</html>
